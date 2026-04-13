@@ -109,6 +109,20 @@ async function openPlaywrightDocs(options = {}) {
     }
     console.log(`✓ Assertion passed: Page has valid meta description: "${metaDescription.substring(0, 50)}..."`);
     
+    // Assertion: Verify interactive elements (buttons) exist with proper accessibility
+    const buttons = await page.locator('button').count();
+    const buttonsWithLabels = await page.locator('button[aria-label], button:has(:text)').count();
+    
+    if (buttons === 0) {
+      throw new Error('Assertion failed: Expected page to contain at least one button element for user interaction');
+    }
+    console.log(`✓ Assertion passed: Found ${buttons} button(s) on the page`);
+    
+    if (buttonsWithLabels === 0) {
+      throw new Error('Assertion failed: Expected buttons to have proper accessibility labels or text content');
+    }
+    console.log(`✓ Assertion passed: Found ${buttonsWithLabels} button(s) with proper accessibility labels or text content`);
+    
     console.log('\n✓ Playwright demo completed successfully!');
     console.log('✓ All assertions passed!');
     return { success: true, pageTitle: title, headingCount: headings.length };
