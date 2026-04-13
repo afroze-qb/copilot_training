@@ -95,31 +95,31 @@ async function openPlaywrightDocs(options = {}) {
     }
     console.log(`✓ Assertion passed: Current URL is on correct domain (${currentUrl})`);
     
+    // Assertion: Verify page has proper meta tags and accessibility attributes
+    const htmlLang = await page.locator('html').getAttribute('lang');
+    const metaDescription = await page.locator('meta[name="description"]').getAttribute('content');
+    
+    if (!htmlLang) {
+      throw new Error('Assertion failed: Expected html element to have lang attribute for accessibility');
+    }
+    console.log(`✓ Assertion passed: Page has lang attribute set to "${htmlLang}"`);
+    
+    if (!metaDescription || metaDescription.trim().length === 0) {
+      throw new Error('Assertion failed: Expected page to have meta description tag for SEO');
+    }
+    console.log(`✓ Assertion passed: Page has valid meta description: "${metaDescription.substring(0, 50)}..."`);
+    
     console.log('\n✓ Playwright demo completed successfully!');
     console.log('✓ All assertions passed!');
     return { success: true, pageTitle: title, headingCount: headings.length };
-    
   } catch (error) {
-    console.error('❌ Error during demo:', error.message);
-    process.exitCode = 1;
-    return { success: false, error: error.message };
+    console.error('✗ Error during Playwright demo:', error.message);
+    throw error;
   } finally {
-    // Close the browser safely
     if (browser) {
       await browser.close();
-      console.log('✓ Browser closed');
     }
   }
 }
 
-// Export function for use as module
 module.exports = { openPlaywrightDocs };
-
-// Run the demo if executed directly
-if (require.main === module) {
-  openPlaywrightDocs().catch(error => {
-    console.error('Fatal error:', error);
-    process.exit(1);
-  });
-}
-
